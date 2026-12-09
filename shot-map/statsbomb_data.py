@@ -34,6 +34,12 @@ SHOT_COLUMNS = [
     "shot_result", "body_part", "shot_type", "play_pattern",
 ]
 
+# StatsBomb play_pattern values, as used in the event data.
+PLAY_PATTERNS = [
+    "Regular Play", "From Corner", "From Free Kick", "From Throw In",
+    "From Kick Off", "From Goal Kick", "From Counter", "From Keeper", "Other",
+]
+
 _session = requests.Session()
 
 
@@ -122,7 +128,7 @@ def load_team_shots(competition_id: int, season_id: int, team: str, workers: int
 
 def filter_shots(shots: pd.DataFrame, team: str, home_away: str = "All",
                  scored_conceded: str = "Scored", shot_type: str = "All shots",
-                 half: str = "Full time", situation: str = "All") -> pd.DataFrame:
+                 half: str = "Full time", play_pattern: str = "All") -> pd.DataFrame:
     """Same filter logic as the original notebook's plot_shots()."""
     f = shots[(shots["home_team"] == team) | (shots["away_team"] == team)]
 
@@ -144,11 +150,7 @@ def filter_shots(shots: pd.DataFrame, team: str, home_away: str = "All",
     elif half == "2nd half":
         f = f[f["period"] == 2]
 
-    if situation == "Open play":
-        f = f[f["shot_type"] == "Open Play"]
-    elif situation == "Set piece":
-        f = f[f["shot_type"].isin(["Free Kick", "Corner"])]
-    elif situation == "Penalty":
-        f = f[f["shot_type"] == "Penalty"]
+    if play_pattern != "All":
+        f = f[f["play_pattern"] == play_pattern]
 
     return f
