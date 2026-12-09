@@ -54,9 +54,24 @@ def get_competitions() -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
+def get_matches(competition_id: int, season_id: int) -> pd.DataFrame:
+    return sb.load_matches(competition_id, season_id)
+
+
 def get_teams(competition_id: int, season_id: int) -> list[str]:
-    m = sb.load_matches(competition_id, season_id)
+    m = get_matches(competition_id, season_id)
     return sorted(set(m["home_team"]) | set(m["away_team"]))
+
+
+def count_games(competition_id: int, season_id: int, team: str, home_away: str) -> int:
+    """Games the team played, respecting only the Home / Away filter."""
+    m = get_matches(competition_id, season_id)
+    home, away = (m["home_team"] == team), (m["away_team"] == team)
+    if home_away == "Home":
+        return int(home.sum())
+    if home_away == "Away":
+        return int(away.sum())
+    return int((home | away).sum())
 
 
 @st.cache_data(show_spinner=False)
@@ -138,6 +153,7 @@ if filtered.empty:
 
 st.markdown(
     stat_cards([
+        ("Games", f"{count_games(comp_id, season_id, team, home_away)}"),
         ("Attempts", f"{len(filtered)}"),
         ("Goals", f"{int((filtered['shot_result'] == 'goal').sum())}"),
         ("Total xG", f"{filtered['xg'].sum():.2f}"),
