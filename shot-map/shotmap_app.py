@@ -10,7 +10,7 @@ from mplsoccer import VerticalPitch
 
 import statsbomb_data as sb
 
-st.set_page_config(page_title="StatsBomb Shot Map", page_icon="⚽", layout="wide")
+st.set_page_config(page_title="StatsBomb Shot Map", page_icon="⚽", layout="centered")
 
 COLORS = {"goal": "red", "on target": "blue", "off target": "black"}
 XG_SCALE = 1000  # marker area = xG * XG_SCALE, as in the original notebook
@@ -26,8 +26,8 @@ CARD_CSS = """
     margin: 0 0 12px 0;
 }
 .stat-card {
-    background: var(--secondary-background-color, #f0f2f6);
-    color: var(--text-color, inherit);
+    background: rgba(128, 128, 128, 0.15);
+    color: inherit;
     border-radius: 8px;
     padding: 8px 10px;
     min-width: 0;
@@ -136,22 +136,18 @@ if filtered.empty:
     st.warning("No shots match these filters.")
     st.stop()
 
-main_col, _ = st.columns([2, 1])
-with main_col:
-    st.markdown(
-        stat_cards([
-            ("Attempts", f"{len(filtered)}"),
-            ("Goals", f"{int((filtered['shot_result'] == 'goal').sum())}"),
-            ("Total xG", f"{filtered['xg'].sum():.2f}"),
-            ("Avg. xG", f"{filtered['xg'].mean():.3f}"),
-            ("Avg. shot position (x, y)",
-             f"{filtered['x'].mean():.1f}, {filtered['y'].mean():.1f}"),
-        ]),
-        unsafe_allow_html=True,
-    )
-    fig = draw_shotmap(filtered, team, competition, season)
-    st.pyplot(fig)
-    plt.close(fig)
+st.markdown(
+    stat_cards([
+        ("Attempts", f"{len(filtered)}"),
+        ("Goals", f"{int((filtered['shot_result'] == 'goal').sum())}"),
+        ("Total xG", f"{filtered['xg'].sum():.2f}"),
+        ("Avg. xG", f"{filtered['xg'].mean():.3f}"),
+    ]),
+    unsafe_allow_html=True,
+)
+fig = draw_shotmap(filtered, team, competition, season)
+st.pyplot(fig)
+plt.close(fig)
 
 st.caption("Data: StatsBomb open data (https://github.com/statsbomb/open-data). "
            "Please credit StatsBomb when publishing.")
