@@ -10,7 +10,7 @@ from mplsoccer import VerticalPitch
 
 import statsbomb_data as sb
 
-st.set_page_config(page_title="StatsBomb Shot Map", page_icon="⚽", layout="centered")
+st.set_page_config(page_title="Shot map", layout="centered")
 
 COLORS = {"goal": "red", "on target": "blue", "off target": "black"}
 XG_SCALE = 1000  # marker area = xG * XG_SCALE, as in the original notebook
@@ -123,7 +123,7 @@ play_pattern = st.sidebar.selectbox("Play pattern", ["All"] + sb.PLAY_PATTERNS)
 
 # ---------------------------------------------------------------- main
 st.markdown(CARD_CSS, unsafe_allow_html=True)
-st.title("⚽ Shot map – StatsBomb open data")
+st.title("Shot map", anchor=False)
 st.caption("Marker size = StatsBomb xG. Red = goal, blue = on target, hollow = off target "
            "(incl. blocked). Green dot = average shot position.")
 
